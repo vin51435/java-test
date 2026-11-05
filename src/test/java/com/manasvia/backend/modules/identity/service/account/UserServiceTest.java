@@ -1,7 +1,7 @@
-package com.manasvia.backend.modules.identity.service;
+package com.manasvia.backend.modules.identity.service.account;
 
 import com.manasvia.backend.common.security.UserRole;
-import com.manasvia.backend.modules.identity.dto.UserProfileResponse;
+import com.manasvia.backend.modules.identity.dto.AccountDto;
 import com.manasvia.backend.modules.identity.model.UserAccount;
 import com.manasvia.backend.modules.identity.repository.UserRepository;
 import org.junit.jupiter.api.DisplayName;
@@ -42,12 +42,12 @@ class UserServiceTest {
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(account));
 
-        UserProfileResponse profile = userService.getUserProfile(userId);
+        AccountDto.ProfileResponse profile = userService.getUserProfile(userId);
 
-        assertThat(profile.getId()).isEqualTo(userId);
-        assertThat(profile.getDeviceFingerprint()).isEqualTo("fp-mock");
-        assertThat(profile.getRole()).isEqualTo(UserRole.GUEST);
-        assertThat(profile.isActive()).isTrue();
+        assertThat(profile.id()).isEqualTo(userId);
+        assertThat(profile.deviceFingerprint()).isEqualTo("fp-mock");
+        assertThat(profile.role()).isEqualTo(UserRole.GUEST);
+        assertThat(profile.active()).isTrue();
     }
 
     @Test

@@ -1,8 +1,9 @@
-package com.manasvia.backend.modules.identity.service;
+package com.manasvia.backend.modules.identity.service.internal;
 
 import com.manasvia.backend.modules.identity.api.IdentityInternalApi;
 import com.manasvia.backend.modules.identity.api.UserSummaryDto;
 import com.manasvia.backend.common.security.UserRole;
+import com.manasvia.backend.modules.identity.service.account.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

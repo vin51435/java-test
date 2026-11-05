@@ -2,8 +2,8 @@ package com.manasvia.backend.modules.identity.controller;
 
 import com.manasvia.backend.common.response.ApiResponse;
 import com.manasvia.backend.common.security.UserPrincipal;
-import com.manasvia.backend.modules.identity.dto.UserProfileResponse;
-import com.manasvia.backend.modules.identity.service.UserService;
+import com.manasvia.backend.modules.identity.dto.AccountDto;
+import com.manasvia.backend.modules.identity.service.account.GetCurrentUserHandler;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Public REST Controller managing authenticated user account resources.
+ * Follows the Command/Handler pattern, delegating directly to Single-Action Application Handlers.
  */
 @RestController
 @RequestMapping("/api/v1/users")
@@ -24,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "02. Users & Accounts", description = "User profile inspection, account state, and preferences")
 public class UserController {
 
-    private final UserService userService;
+    private final GetCurrentUserHandler getCurrentUserHandler;
 
     /**
      * Retrieves account profile details for the currently authenticated session.
@@ -48,10 +49,10 @@ public class UserController {
                     description = "Missing, expired, or invalid Bearer token."
             )
     })
-    public ResponseEntity<ApiResponse<UserProfileResponse>> getCurrentUser(
+    public ResponseEntity<ApiResponse<AccountDto.ProfileResponse>> getCurrentUser(
             @AuthenticationPrincipal UserPrincipal principal
     ) {
-        UserProfileResponse response = userService.getUserProfile(principal.id());
+        AccountDto.ProfileResponse response = getCurrentUserHandler.handle(principal.id());
         return ResponseEntity.ok(ApiResponse.ok("User profile retrieved successfully", response));
     }
 }

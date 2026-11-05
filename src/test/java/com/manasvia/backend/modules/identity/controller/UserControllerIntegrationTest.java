@@ -1,6 +1,6 @@
 package com.manasvia.backend.modules.identity.controller;
 
-import com.manasvia.backend.modules.identity.dto.GuestAuthRequest;
+import com.manasvia.backend.modules.identity.dto.AuthDto;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,7 +35,7 @@ class UserControllerIntegrationTest {
     @DisplayName("GET /api/v1/users/me - Should return 200 with user profile when valid Bearer token provided")
     void testGetCurrentUserWithBearerToken() throws Exception {
         String uniqueFingerprint = "user-ctrl-me-" + UUID.randomUUID();
-        GuestAuthRequest guestRequest = new GuestAuthRequest(uniqueFingerprint);
+        AuthDto.GuestRequest guestRequest = new AuthDto.GuestRequest(uniqueFingerprint);
 
         MvcResult guestResult = mockMvc.perform(post("/api/v1/auth/guest")
                         .contentType(MediaType.APPLICATION_JSON)

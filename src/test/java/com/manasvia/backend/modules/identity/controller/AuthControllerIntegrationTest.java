@@ -1,7 +1,7 @@
 package com.manasvia.backend.modules.identity.controller;
 
-import com.manasvia.backend.modules.identity.dto.GuestAuthRequest;
-import com.manasvia.backend.modules.identity.dto.RefreshTokenRequest;
+import com.manasvia.backend.modules.identity.dto.AuthDto;
+
 import com.manasvia.backend.modules.identity.model.RefreshToken;
 import com.manasvia.backend.modules.identity.model.UserAccount;
 import com.manasvia.backend.modules.identity.repository.RefreshTokenRepository;
@@ -46,7 +46,7 @@ class AuthControllerIntegrationTest {
     @DisplayName("POST /api/v1/auth/guest - Should successfully register new guest and return tokens")
     void testAuthenticateNewGuest() throws Exception {
         String uniqueFingerprint = "device-fp-" + UUID.randomUUID();
-        GuestAuthRequest request = new GuestAuthRequest(uniqueFingerprint);
+        AuthDto.GuestRequest request = new AuthDto.GuestRequest(uniqueFingerprint);
 
         mockMvc.perform(post("/api/v1/auth/guest")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -64,7 +64,7 @@ class AuthControllerIntegrationTest {
     @DisplayName("POST /api/v1/auth/guest - Idempotency: Multiple requests with same fingerprint return same userId")
     void testGuestAuthenticationIdempotency() throws Exception {
         String sharedFingerprint = "idempotent-device-" + UUID.randomUUID();
-        GuestAuthRequest request = new GuestAuthRequest(sharedFingerprint);
+        AuthDto.GuestRequest request = new AuthDto.GuestRequest(sharedFingerprint);
 
         MvcResult firstCall = mockMvc.perform(post("/api/v1/auth/guest")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -90,7 +90,7 @@ class AuthControllerIntegrationTest {
     @Test
     @DisplayName("POST /api/v1/auth/guest - Should return 400 when deviceFingerprint is blank")
     void testGuestAuthWithBlankFingerprint() throws Exception {
-        GuestAuthRequest request = new GuestAuthRequest("");
+        AuthDto.GuestRequest request = new AuthDto.GuestRequest("");
 
         mockMvc.perform(post("/api/v1/auth/guest")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -102,7 +102,7 @@ class AuthControllerIntegrationTest {
     @DisplayName("Security: Root endpoint should accept valid guest Bearer token")
     void testRootEndpointWithGuestToken() throws Exception {
         String uniqueFingerprint = "auth-filter-test-" + UUID.randomUUID();
-        GuestAuthRequest request = new GuestAuthRequest(uniqueFingerprint);
+        AuthDto.GuestRequest request = new AuthDto.GuestRequest(uniqueFingerprint);
 
         MvcResult authResult = mockMvc.perform(post("/api/v1/auth/guest")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -124,7 +124,7 @@ class AuthControllerIntegrationTest {
     @DisplayName("POST /api/v1/auth/refresh - Should successfully issue new access token given valid refresh token")
     void testRefreshTokenSuccess() throws Exception {
         String uniqueFingerprint = "refresh-success-device-" + UUID.randomUUID();
-        GuestAuthRequest guestRequest = new GuestAuthRequest(uniqueFingerprint);
+        AuthDto.GuestRequest guestRequest = new AuthDto.GuestRequest(uniqueFingerprint);
 
         MvcResult guestResult = mockMvc.perform(post("/api/v1/auth/guest")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -135,7 +135,7 @@ class AuthControllerIntegrationTest {
         String refreshToken = objectMapper.readTree(guestResult.getResponse().getContentAsString())
                 .path("data").path("refreshToken").asText();
 
-        RefreshTokenRequest refreshRequest = new RefreshTokenRequest(refreshToken);
+        AuthDto.RefreshTokenRequest refreshRequest = new AuthDto.RefreshTokenRequest(refreshToken);
 
         mockMvc.perform(post("/api/v1/auth/refresh")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -150,7 +150,7 @@ class AuthControllerIntegrationTest {
     @Test
     @DisplayName("POST /api/v1/auth/refresh - Should return 401 when refresh token does not exist")
     void testRefreshTokenInvalid() throws Exception {
-        RefreshTokenRequest invalidRequest = new RefreshTokenRequest("non-existent-token-uuid");
+        AuthDto.RefreshTokenRequest invalidRequest = new AuthDto.RefreshTokenRequest("non-existent-token-uuid");
 
         mockMvc.perform(post("/api/v1/auth/refresh")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -164,7 +164,7 @@ class AuthControllerIntegrationTest {
     @DisplayName("POST /api/v1/auth/refresh - Should return 401 TOKEN_REVOKED when refresh token has been revoked")
     void testRefreshTokenRevoked() throws Exception {
         String uniqueFingerprint = "revoked-token-device-" + UUID.randomUUID();
-        GuestAuthRequest guestRequest = new GuestAuthRequest(uniqueFingerprint);
+        AuthDto.GuestRequest guestRequest = new AuthDto.GuestRequest(uniqueFingerprint);
 
         MvcResult guestResult = mockMvc.perform(post("/api/v1/auth/guest")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -180,7 +180,7 @@ class AuthControllerIntegrationTest {
         tokenEntity.setRevoked(true);
         refreshTokenRepository.save(tokenEntity);
 
-        RefreshTokenRequest refreshRequest = new RefreshTokenRequest(rawToken);
+        AuthDto.RefreshTokenRequest refreshRequest = new AuthDto.RefreshTokenRequest(rawToken);
 
         mockMvc.perform(post("/api/v1/auth/refresh")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -195,7 +195,7 @@ class AuthControllerIntegrationTest {
     @DisplayName("POST /api/v1/auth/refresh - Should return 401 TOKEN_EXPIRED when refresh token has expired")
     void testRefreshTokenExpired() throws Exception {
         String uniqueFingerprint = "expired-token-device-" + UUID.randomUUID();
-        GuestAuthRequest guestRequest = new GuestAuthRequest(uniqueFingerprint);
+        AuthDto.GuestRequest guestRequest = new AuthDto.GuestRequest(uniqueFingerprint);
 
         MvcResult guestResult = mockMvc.perform(post("/api/v1/auth/guest")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -211,7 +211,7 @@ class AuthControllerIntegrationTest {
         tokenEntity.setExpiresAt(Instant.now().minus(1, ChronoUnit.DAYS));
         refreshTokenRepository.save(tokenEntity);
 
-        RefreshTokenRequest refreshRequest = new RefreshTokenRequest(rawToken);
+        AuthDto.RefreshTokenRequest refreshRequest = new AuthDto.RefreshTokenRequest(rawToken);
 
         mockMvc.perform(post("/api/v1/auth/refresh")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -226,7 +226,7 @@ class AuthControllerIntegrationTest {
     @DisplayName("POST /api/v1/auth/refresh - Should return 401 ACCOUNT_INACTIVE when user account is inactive")
     void testRefreshTokenUserInactive() throws Exception {
         String uniqueFingerprint = "inactive-user-device-" + UUID.randomUUID();
-        GuestAuthRequest guestRequest = new GuestAuthRequest(uniqueFingerprint);
+        AuthDto.GuestRequest guestRequest = new AuthDto.GuestRequest(uniqueFingerprint);
 
         MvcResult guestResult = mockMvc.perform(post("/api/v1/auth/guest")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -244,7 +244,7 @@ class AuthControllerIntegrationTest {
         user.setActive(false);
         userRepository.save(user);
 
-        RefreshTokenRequest refreshRequest = new RefreshTokenRequest(rawToken);
+        AuthDto.RefreshTokenRequest refreshRequest = new AuthDto.RefreshTokenRequest(rawToken);
 
         mockMvc.perform(post("/api/v1/auth/refresh")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -258,7 +258,7 @@ class AuthControllerIntegrationTest {
     @Test
     @DisplayName("POST /api/v1/auth/refresh - Should return 400 VALIDATION_ERROR when refreshToken is blank")
     void testRefreshTokenBlank() throws Exception {
-        RefreshTokenRequest invalidRequest = new RefreshTokenRequest("");
+        AuthDto.RefreshTokenRequest invalidRequest = new AuthDto.RefreshTokenRequest("");
 
         mockMvc.perform(post("/api/v1/auth/refresh")
                         .contentType(MediaType.APPLICATION_JSON)

@@ -30,10 +30,10 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    @DisplayName("handleAuthenticationFailedException should return 401 with domain error code")
-    void testHandleAuthenticationFailed() {
-        TokenExpiredException ex = new TokenExpiredException("Token has expired");
-        ResponseEntity<ApiResponse<Void>> response = handler.handleAuthenticationFailedException(ex);
+    @DisplayName("handleAuthException should return 401 with domain error code")
+    void testHandleAuthException() {
+        AuthException ex = new AuthException.TokenExpired("Token has expired");
+        ResponseEntity<ApiResponse<Void>> response = handler.handleAuthException(ex);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
         assertThat(response.getBody()).isNotNull();

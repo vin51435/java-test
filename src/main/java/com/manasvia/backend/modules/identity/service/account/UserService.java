@@ -1,6 +1,6 @@
-package com.manasvia.backend.modules.identity.service;
+package com.manasvia.backend.modules.identity.service.account;
 
-import com.manasvia.backend.modules.identity.dto.UserProfileResponse;
+import com.manasvia.backend.modules.identity.dto.AccountDto;
 import com.manasvia.backend.modules.identity.model.UserAccount;
 import com.manasvia.backend.common.security.UserRole;
 import com.manasvia.backend.modules.identity.repository.UserRepository;
@@ -28,20 +28,11 @@ public class UserService {
      * Retrieves account profile details for the authenticated user session.
      */
     @Transactional(readOnly = true)
-    public UserProfileResponse getUserProfile(UUID userId) {
+    public AccountDto.ProfileResponse getUserProfile(UUID userId) {
         UserAccount user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
 
-        return UserProfileResponse.builder()
-                .id(user.getId())
-                .role(user.getRole())
-                .email(user.getEmail())
-                .displayName(user.getDisplayName())
-                .emailVerifiedAt(user.getEmailVerifiedAt())
-                .deviceFingerprint(user.getDeviceFingerprint())
-                .createdAt(user.getCreatedAt())
-                .active(user.isActive())
-                .build();
+        return AccountDto.ProfileResponse.from(user);
     }
 
     /**

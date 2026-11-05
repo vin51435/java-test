@@ -40,10 +40,10 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.failure("INVALID_ARGUMENT", ex.getMessage()));
     }
 
-    @ExceptionHandler(AuthenticationFailedException.class)
-    public ResponseEntity<ApiResponse<Void>> handleAuthenticationFailedException(AuthenticationFailedException ex) {
+    @ExceptionHandler(AuthException.class)
+    public ResponseEntity<ApiResponse<Void>> handleAuthException(AuthException ex) {
         log.warn("Domain authentication failed: [{}] {}", ex.getErrorCode(), ex.getMessage());
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+        return ResponseEntity.status(ex.getStatus())
                 .body(ApiResponse.failure(ex.getErrorCode(), ex.getMessage()));
     }
 
