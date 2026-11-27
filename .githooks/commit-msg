@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Conventional Commits Validator (Husky equivalent for Manasvia Backend)
+# Conventional Commits Validator (Husky equivalent for Lenscape Backend)
 # ==============================================================================
 
 COMMIT_MSG_FILE="$1"

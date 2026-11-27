@@ -8,7 +8,7 @@
 
     <!-- Application Properties -->
     <property name="LOG_DIR" value="logs" />
-    <property name="APP_NAME" value="manasvia-backend" />
+    <property name="APP_NAME" value="lenscape-backend" />
 
     <!-- Development Console Appender: Clean, concise timestamps, no thread name clutter -->
     <appender name="CONSOLE_DEV" class="ch.qos.logback.core.ConsoleAppender">
