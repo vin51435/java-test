@@ -1,10 +1,10 @@
 # ==============================================================================
-# Manasvia Backend - Base Application Configuration (Shared Across All Profiles)
+# Lenscape Backend - Base Application Configuration (Shared Across All Profiles)
 # ==============================================================================
 
 spring:
   application:
-    name: manasvia-backend
+    name: lenscape-backend
 
   # Active profile defaults to 'dev' for frictionless local onboarding
   profiles:

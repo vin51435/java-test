@@ -10,12 +10,12 @@ spring:
 
   # PostgreSQL + pgvector (Maps to Docker container on host port 5433)
   datasource:
-    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5433}/${POSTGRES_DB:manasvia_dev}
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5433}/${POSTGRES_DB:lenscape_dev}
     username: ${POSTGRES_USER:postgres}
     password: ${POSTGRES_PASSWORD:postgrespassword}
     driver-class-name: org.postgresql.Driver
     hikari:
-      pool-name: ManasviaHikariDev
+      pool-name: LenscapeHikariDev
       maximum-pool-size: 10
       minimum-idle: 2
       connection-timeout: 10000

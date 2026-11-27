@@ -3,6 +3,17 @@ plugins {
 	jacoco
 	id("org.springframework.boot") version "4.1.1"
 	id("io.spring.dependency-management") version "1.1.7"
+	id("com.diffplug.spotless") version "8.12.0"
+}
+
+spotless {
+	java {
+		target("src/**/*.java")
+		googleJavaFormat()
+		removeUnusedImports()
+		trimTrailingWhitespace()
+		endWithNewline()
+	}
 }
 
 group = "com.manasvia"
@@ -89,7 +100,7 @@ tasks.named<org.springframework.boot.gradle.tasks.run.BootRun>("bootRun") {
 // ./gradlew dev -> Starts backend in dev mode
 tasks.register<org.springframework.boot.gradle.tasks.run.BootRun>("dev") {
 	group = "application"
-	description = "Runs Manasvia Backend in DEV mode (Virtual Threads, SQL debug, Local Docker)"
+	description = "Runs Lenscape Backend in DEV mode (Virtual Threads, SQL debug, Local Docker)"
 	classpath = sourceSets["main"].runtimeClasspath
 	mainClass.set("com.manasvia.backend.BackendApplication")
 	systemProperty("spring.profiles.active", "dev")
@@ -98,7 +109,7 @@ tasks.register<org.springframework.boot.gradle.tasks.run.BootRun>("dev") {
 // ./gradlew prod -> Starts backend in prod mode
 tasks.register<org.springframework.boot.gradle.tasks.run.BootRun>("prod") {
 	group = "application"
-	description = "Runs Manasvia Backend with PROD profile settings"
+	description = "Runs Lenscape Backend with PROD profile settings"
 	classpath = sourceSets["main"].runtimeClasspath
 	mainClass.set("com.manasvia.backend.BackendApplication")
 	systemProperty("spring.profiles.active", "prod")

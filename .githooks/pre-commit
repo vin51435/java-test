@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Pre-Commit Quality & Secret Leak Guard (Husky equivalent for Manasvia Backend)
+# Pre-Commit Quality & Secret Leak Guard (Husky equivalent for Lenscape Backend)
 # ==============================================================================
 
 # 1. Prevent committing secrets or sensitive environment files
@@ -25,6 +25,18 @@ if [[ -n "$CONFLICT_FILES" ]]; then
     echo -e "\033[0;31m[ERROR] Staged files contain unresolved merge conflict markers:\033[0m"
     echo "$CONFLICT_FILES"
     exit 1
+fi
+
+# 3. Format the codebase with Spotless and re-stage already-staged files
+STAGED_FOR_FORMAT=$(git diff --cached --name-only --diff-filter=ACMR)
+if [[ -n "$STAGED_FOR_FORMAT" ]]; then
+    echo "[FORMAT] Running Spotless code formatter..."
+    ./gradlew spotlessApply --console=plain
+    for file in $STAGED_FOR_FORMAT; do
+        if [[ -f "$file" ]]; then
+            git add "$file"
+        fi
+    done
 fi
 
 exit 0
